@@ -43,6 +43,8 @@ If the repository lacks this layout, offer to create it. If the wiki is not at `
 4. Rebuild the plan files to the current format, marking anything not agreed by the team as **proposed**.
 5. Record the changes in `decisions.md` as preparation, not as team decisions, and list what needs the team's confirmation as the agenda for the next round.
 
+When a round ends before the agenda is covered, re-map the plan to whatever the team did confirm (for example, new objectives), mark the re-mapping as proposed, and carry the unasked questions over, with the role each is for.
+
 **Notetaking and recap.** Keep an interview note at `interviews/metric-chat_<application-name>_<datetime>.md` that records all exchanges verbatim. If earlier notes or summaries exist in `interviews/`, read them, and the app files listed above, to prepare a new round that refines earlier understandings and decisions. Recap them with the team and ask whether they are still up to date. Check that every wiki page linked from earlier rounds still exists; pages get renamed or merged, so look up renamed ones in the wiki map and `DECISIONS.md`, and tell the team what changed.
 
 ## Phase 0 — Business objectives
@@ -54,9 +56,9 @@ One of the big questions of the interview: what is this app ultimately for, from
    - **Sustained use over time**: people keep choosing the app for their tasks over weeks and months (wiki construct `metrics-wiki/constructs/sustained-use.md`).
    - **Improved usability**: users reach their goals more effectively, more efficiently, and with more satisfaction, version after version (wiki construct `metrics-wiki/constructs/usability.md`).
 
-   They often need adapting. If use is mandated (a workplace tool people must use), return visits say little; continued reliance on the app's outputs, or fewer workarounds, may fit better. Teams also add objectives the defaults miss, such as throughput, cost, decision quality, or compliance.
+   They often need adapting. If use is mandated (a workplace tool people must use), return visits say little. The choice may then sit one level up: the organization decides which tool gets each new task, so sustained use can be read as the share of that work going to the app, with the reasons when it goes elsewhere. Continued reliance on the app's outputs, or fewer workarounds, may also fit. Teams also add objectives the defaults miss, such as throughput, cost, decision quality, or compliance.
 3. For each objective the team keeps, record:
-   - a one-sentence statement in the team's words, and who owns it;
+   - a one-sentence statement in the team's words, and who owns it. Teams use quality words their own way ("efficient" may mean high-quality work, "usable" may mean little friction); ask what each word means to them, record that meaning, and map it to the wiki construct it names, not the one the word usually names;
    - the wiki construct it corresponds to, if any (sustained use, usability, or another, e.g. task efficiency). An objective with no construct is app-specific; say so;
    - how it could be observed directly (for example 30-day retention from logs), over what time horizon, and whether that is feasible now;
    - its priority relative to the other objectives.
