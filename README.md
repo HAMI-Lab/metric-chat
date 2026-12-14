@@ -1,6 +1,6 @@
 # metric-chat
 
-A Claude Code skill that interviews a team to choose and refine evaluation metrics for a user-facing application, such as search, summarization, classification, visual analytics or a labeling tool. It produces a set of metrics, each with its rationale, its link to two objectives (sustained use and improved usability), and a concrete way to collect it.
+A Claude Code skill that interviews a team to choose and refine evaluation metrics for a user-facing application, such as search, summarization, classification, visual analytics or a labeling tool. It first establishes the app's business objectives with the team, suggesting sustained use over time and improved usability as defaults to confirm or change. It then produces a set of metrics, each with its rationale, how it serves those objectives, and a concrete way to collect it.
 
 The skill uses the public [HAMI-Lab metrics wiki](https://github.com/HAMI-Lab/metrics-kb) as its knowledge base: constructs, metrics, instruments, and measurement methods.
 
@@ -10,7 +10,7 @@ The skill uses the public [HAMI-Lab metrics wiki](https://github.com/HAMI-Lab/me
 |---|---|
 | [metrics-kb](https://github.com/HAMI-Lab/metrics-kb) (public) | The general wiki: what to measure and how |
 | metric-chat (this one, public) | The interview process, as a Claude Code plugin |
-| One repository per application (often private) | The application's goals, chosen metrics, collection plan and interview notes. It includes the wiki as a git submodule at `metrics-wiki/` and enables this plugin |
+| One repository per application (often private) | The application's business objectives, goals, chosen metrics, collection plan and interview notes. It includes the wiki as a git submodule at `metrics-wiki/` and enables this plugin |
 
 ## Use it in an application repository
 
@@ -30,6 +30,7 @@ The plugin's version is in `plugins/metric-chat/.claude-plugin/plugin.json`. Bum
 
 | Plugin version | Written against the wiki's |
 |---|---|
+| 0.3.0 | metric template 0.4, construct template 0.2, decisions up to D35 (business objectives set per app) |
 | 0.2.0 | metric template 0.3, decisions up to D34 |
 | 0.1.0 | (original skill, before the D23-D34 schema changes) |
 

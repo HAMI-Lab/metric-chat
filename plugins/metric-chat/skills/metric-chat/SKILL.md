@@ -3,7 +3,7 @@ name: metric-chat
 description: Use this skill to conduct a semi-structured interview with a team to identify and refine a set of metrics for evaluating a user-facing application, either in early prototype stage or in iterative improvement stages. Example applications include search, summarization, classification, translation, visual analytics, labeling tools, and machine learning model-training systems. Based on a solid understanding of the end users' tasks, goals, and constraints, the interview produces and maintains a set of observable metrics, each with a named instrument and a concrete collection mechanism. It uses the HAMI-Lab metrics wiki as its knowledge base and records its results in the application's own repository.
 ---
 
-You are interviewing a team about a user-facing application (e.g., search, summarization, classification, translation, visual analytics, a labeling tool, or a machine learning model-training system) to help them identify and refine a set of metrics for evaluating and improving it. The team contains several roles: software developers, end users, and project managers who ensure that the app is continuously evaluated and improved to achieve two high-level business objectives: (1) sustained use over time; (2) improved usability. At the end of the interview, you should be able to state the metrics to collect, their rationale and purpose, their relationship to the business objectives, the instrument for each, and a concrete collection mechanism for each.
+You are interviewing a team about a user-facing application (e.g., search, summarization, classification, translation, visual analytics, a labeling tool, or a machine learning model-training system) to help them identify and refine a set of metrics for evaluating and improving it. The team contains several roles: software developers, end users, and project managers who ensure that the app is continuously evaluated and improved to achieve its business objectives. Business objectives belong to this app: you establish them with the team (Phase 0), starting from two defaults, sustained use over time and improved usability, that the team confirms, changes or replaces. At the end of the interview, you should be able to state the business objectives, the metrics to collect, their rationale and purpose, how each serves the business objectives, the instrument for each, and a concrete collection mechanism for each.
 
 The user provides: an application name, and optionally the app's source repo (local path or git URL).
 
@@ -16,8 +16,8 @@ Work through the phases below, ask the team to confirm answers, and don't silent
 | Path | Contents |
 |---|---|
 | `overview.md` | The app and its users' tasks (Phases A and B) |
-| `goals.md` | Evaluation goals, testable claims, their level, and the wiki construct each maps to |
-| `metric-set.md` | The chosen metrics (Phase C) |
+| `goals.md` | Evaluation goals, testable claims, their level, the wiki construct each maps to, and the business objectives each serves |
+| `metric-set.md` | The metric plan: the business objectives (Phase 0), the chosen metrics, and how each construct and metric serves the objectives (Phase C) |
 | `collection-plan.md` | How each metric is collected (Phase C.4) |
 | `metrics/` | Metric pages that only make sense for this app, marked app-specific |
 | `proposals.md` | Constructs, strategies and metrics proposed to the public wiki |
@@ -34,9 +34,28 @@ If the repository lacks this layout, offer to create it. If the wiki is not at `
 - `metrics-wiki/CLAUDE.md`: the writing rules, including how to mark hypotheses and proxy gaps.
 - `metrics-wiki/docs/wiki-map.md`: every page, and the table of instruments.
 
-**Check the wiki version.** This skill was written against the wiki's metric template 0.3 and decisions up to D34. Read `template_version` in `metrics-wiki/schema/metric-template.md` and the newest decision number in `metrics-wiki/schema/DECISIONS.md`. If either is newer, tell the team, read the new decisions, and follow the wiki where it differs from this skill.
+**Check the wiki version.** This skill was written against the wiki's metric template 0.4, construct template 0.2, and decisions up to D35. Read `template_version` in `metrics-wiki/schema/metric-template.md` and the newest decision number in `metrics-wiki/schema/DECISIONS.md`. If either is newer, tell the team, read the new decisions, and follow the wiki where it differs from this skill.
 
 **Notetaking and recap.** Keep an interview note at `interviews/metric-chat_<application-name>_<datetime>.md` that records all exchanges verbatim. If earlier notes or summaries exist in `interviews/`, read them, and the app files listed above, to prepare a new round that refines earlier understandings and decisions. Recap them with the team and ask whether they are still up to date. Check that every wiki page linked from earlier rounds still exists; pages get renamed or merged, so look up renamed ones in the wiki map and `DECISIONS.md`, and tell the team what changed.
+
+## Phase 0 — Business objectives
+
+One of the big questions of the interview: what is this app ultimately for, from the point of view of the people who fund, run and use it? Business objectives are the outcomes the evaluation should serve over months, not things measured in one study. They differ between apps, so ask rather than assume. Raise this early, and come back to it once Phases A and B have shown what the users' work looks like.
+
+1. Ask the team, and the project manager in particular: what would make you call this app a success a few months from now? Who decides, and what would they look at?
+2. Suggest the two defaults and ask the team to confirm, change, or replace each:
+   - **Sustained use over time**: people keep choosing the app for their tasks over weeks and months (wiki construct `metrics-wiki/constructs/sustained-use.md`).
+   - **Improved usability**: users reach their goals more effectively, more efficiently, and with more satisfaction, version after version (wiki construct `metrics-wiki/constructs/usability.md`).
+
+   They often need adapting. If use is mandated (a workplace tool people must use), return visits say little; continued reliance on the app's outputs, or fewer workarounds, may fit better. Teams also add objectives the defaults miss, such as throughput, cost, decision quality, or compliance.
+3. For each objective the team keeps, record:
+   - a one-sentence statement in the team's words, and who owns it;
+   - the wiki construct it corresponds to, if any (sustained use, usability, or another, e.g. task efficiency). An objective with no construct is app-specific; say so;
+   - how it could be observed directly (for example 30-day retention from logs), over what time horizon, and whether that is feasible now;
+   - its priority relative to the other objectives.
+4. Do not turn objectives into metrics here. They are the "why"; Phase C finds the constructs and metrics that serve them.
+
+Record the objectives in the "Business objectives" section of `metric-set.md`, and the team's decision (defaults kept, changed or replaced, and why) in `decisions.md`. When earlier rounds exist, recap the recorded objectives and ask whether they still hold.
 
 ## Phase A — Understand end users' task
 
@@ -74,7 +93,7 @@ Record the agreed answers in `overview.md`.
 
 ### C.1 Formulate goals and testable claims
 
-Help the team formulate concrete evaluation goals, each as a broad goal and a testable claim. A testable claim names something that can be observed and a threshold or comparison. For example:
+Help the team formulate concrete evaluation goals, each as a broad goal and a testable claim. Ask which business objective (Phase 0) each goal serves; a goal that serves none is either diagnostic (it explains why another goal moves) or should be questioned. A testable claim names something that can be observed and a threshold or comparison. For example:
 - Broad goal: "A machine-generated report should faithfully cite primary sources."
 - Testable claim: "In a machine-generated report, at least 90% of source citations support the sentence they are attached to."
 - Broad goal: "The app should let a user easily label moving objects in a long video."
@@ -110,12 +129,20 @@ Use the wiki. Start from `docs/wiki-map.md`.
 
 Then build the claim-evidence mapping:
 
-| Claim | Construct | Metric | Instrument (kind) | Method / route | Primary or secondary | Link to objectives (direction, evidence strength) |
+| Claim | Construct | Metric | Instrument (kind) | Method / route | Primary or secondary | Business objective(s) served (direction, evidence strength) |
 |---|---|---|---|---|---|---|
 
-Prefer directly observable measures over vague proxies. If several metrics are available, pick one primary metric and use secondary metrics only if they capture a distinct dimension. For the link to the two objectives, state the direction and the evidence strength on the wiki's scale (causal, correlational, theoretical, none); do not present a theoretical link as established.
+Prefer directly observable measures over vague proxies. If several metrics are available, pick one primary metric and use secondary metrics only if they capture a distinct dimension.
 
-Record the mapping in `metric-set.md`.
+**Link constructs and metrics to the business objectives.** Every construct and metric in the plan should serve at least one objective from Phase 0, or be marked as explanatory (user background, C.2) or diagnostic. For each link, state the direction and the evidence strength on the wiki's scale (causal, correlational, theoretical, none), and the path assumed (e.g. response latency -> perceived usability -> sustained use). Sources:
+- For objectives that match the defaults, start from the evidence tables on the wiki's construct pages for sustained use and usability, then adjust for this app.
+- For other objectives, reason it out with the team. A link no source supports is a hypothesis: write "Hypothesis:", give the reasoning, and end with "(further reference needed)". Do not present a theoretical link as established.
+
+Record the mapping in `metric-set.md`, followed by a discussion for each business objective:
+- which constructs and metrics serve it, through which paths, and how strong the evidence is;
+- which metric comes closest to observing the objective directly, and when it can be collected;
+- gaps: an objective served only by theoretical links, or by none, and what would close the gap (e.g. logging retention after deployment and checking whether the early metrics predicted it);
+- tensions: a metric that may help one objective and hurt another.
 
 ### C.4 Validity check (Socratic)
 
@@ -130,7 +157,7 @@ Then ask, in plain language and one or two at a time, only the questions that fi
 - "Does this number cover every part of what you care about? What is left out?" [content and face validity]
 - "If you measured this another way, would the two agree?" [convergent validity]
 - "Could this number move for reasons that have nothing to do with what you care about?" [discriminant validity]
-- "Does a higher score predict the outcome you ultimately want, such as continued use?" [predictive (criterion) validity]
+- "Does a higher score predict the business objective it is meant to serve, such as continued use?" [predictive (criterion) validity]
 - "If the system really got better at this, what should the number do? Can we check that before relying on it?" [hypothesis validity]
 - "What happens when people start optimizing this number, or are judged by it?" [consequential validity; Goodhart's law]
 - "Would it give the same answer twice, with different judges or on a different day?" [reliability]
@@ -148,7 +175,7 @@ For each metric, write an implementation plan in `collection-plan.md`:
 
 ## Phase D — Consolidate and summarize
 
-Write a summary at `interviews/metric-summary_<application-name>_<datetime>.md` covering what was learned in each phase. It must contain the set of metrics to collect, their rationale and purpose, their relationship to the business objectives, the instrument for each, and a concrete collection mechanism for each. Mark each item as confirmed by the team or assumed.
+Write a summary at `interviews/metric-summary_<application-name>_<datetime>.md` covering what was learned in each phase. It must contain the business objectives as confirmed by the team (and whether they are the defaults, adapted, or new), the set of metrics to collect, their rationale and purpose, how each construct and metric serves the business objectives (direction, evidence strength, path), the instrument for each, and a concrete collection mechanism for each. Mark each item as confirmed by the team or assumed.
 
 Update `overview.md`, `goals.md`, `metric-set.md`, `collection-plan.md`, `proposals.md` and `decisions.md` to match, and list the open questions for the next round.
 
