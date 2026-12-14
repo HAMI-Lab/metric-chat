@@ -36,6 +36,13 @@ If the repository lacks this layout, offer to create it. If the wiki is not at `
 
 **Check the wiki version.** This skill was written against the wiki's metric template 0.5, construct template 0.3, and decisions up to D38. Read `template_version` in `metrics-wiki/schema/metric-template.md` and the newest decision number in `metrics-wiki/schema/DECISIONS.md`. If either is newer, tell the team, read the new decisions, and follow the wiki where it differs from this skill.
 
+**Moving an app repository to a newer wiki.** When the app repository pins an older wiki commit, update it as a separate step before the interview, and keep what you change apart from what the team decides:
+1. Update the submodule (`git submodule update --remote metrics-wiki`), repoint links in the plan files and `metrics/` to the new commit, and check that every linked page still exists. Leave links in `interviews/` as they are: they record what was true then.
+2. Read the decisions added since the old commit. Move app metric pages to the current metric template (new or removed front matter fields and sections).
+3. Re-map: candidate constructs that the wiki has since added become links to its pages; proposals it adopted are marked adopted, and proposals it made obsolete are revised or withdrawn in `proposals.md`.
+4. Rebuild the plan files to the current format, marking anything not agreed by the team as **proposed**.
+5. Record the changes in `decisions.md` as preparation, not as team decisions, and list what needs the team's confirmation as the agenda for the next round.
+
 **Notetaking and recap.** Keep an interview note at `interviews/metric-chat_<application-name>_<datetime>.md` that records all exchanges verbatim. If earlier notes or summaries exist in `interviews/`, read them, and the app files listed above, to prepare a new round that refines earlier understandings and decisions. Recap them with the team and ask whether they are still up to date. Check that every wiki page linked from earlier rounds still exists; pages get renamed or merged, so look up renamed ones in the wiki map and `DECISIONS.md`, and tell the team what changed.
 
 ## Phase 0 — Business objectives
@@ -175,7 +182,7 @@ For each link, state the direction and the evidence strength on the wiki's scale
 - A path step the wiki does not record is a candidate relation: if it is general, write it up in `proposals.md` without app details.
 - For other objectives, reason it out with the team. A link no source supports is a hypothesis: write "Hypothesis:", give the reasoning, and end with "(further reference needed)". Do not present a theoretical link as established.
 
-Record the mapping in `metric-set.md`. Then draw the metrics-to-objectives map (below), and follow it with a discussion for each business objective:
+Record the mapping in `metric-set.md`. Then draw the metrics-to-objectives map (below), and follow it with a discussion for each business objective. The plan file has five sections, in this order: 1. Business objectives (Phase 0); 2. Functional checks (C.0); 3. Mapping (this table); 4. Metrics-to-objectives map; 5. Discussion by objective. Each item carries a status: **confirmed** (agreed by the team), **proposed** (prepared from earlier answers, documents or code, to confirm), or **open**. The discussion covers:
 - which constructs and metrics serve it, through which paths, and how strong the evidence is;
 - which metric comes closest to observing the objective directly, and when it can be collected;
 - gaps: an objective served only by theoretical links, or by none, and what would close the gap (e.g. logging retention after deployment and checking whether the early metrics predicted it);
@@ -188,6 +195,7 @@ Draw the mapping as a Mermaid diagram in `metric-set.md`, in a section "Metrics-
 - Three columns as subgraphs: **Metrics**, **Constructs**, **Business objectives**. Intermediate constructs on a path (e.g. perceived usability between latency and sustained use) go in the Constructs column; use the wiki's relations for these steps where they exist.
 - Metric -> construct edges are plain lines (`---`): the metric measures the construct.
 - Construct -> construct and construct -> objective edges carry the direction (for more of the construct) and the evidence strength as a label, e.g. `|"+ causal"|` or `|"− theoretical"|`. The line style shows the evidence strength: `==>` causal, `-->` correlational, `-.->` theoretical, and `-.->` labelled `hypothesis` when no source supports it (evidence "none").
+- A metric may link straight to an objective when the objective is itself the construct it measures (e.g. a stated-intention item and a sustained-use objective).
 - A diagnosing metric gets a dotted edge `-.-` labelled `diagnoses` to the metric it explains. A moderating metric gets an edge ending in a circle (`-.-o`) labelled `moderates` to the edge's target objective, with the path it moderates named in the discussion.
 - Mark primary metrics with `:::primary`, and any objective with no incoming path with `:::gap`.
 - Functional checks (C.0) appear as nodes in the Metrics column, grouped (one node per group of checks, e.g. "Save-and-reload checks (12)"), marked `:::invariant`, linked to the construct they protect (such as data integrity). Mark a group with any failing check `:::failing`: it blocks every objective downstream of it until fixed.
@@ -266,7 +274,7 @@ For each metric, write an implementation plan in `collection-plan.md`:
 
 ## Phase D — Consolidate and summarize
 
-Write a summary at `interviews/metric-summary_<application-name>_<datetime>.md` covering what was learned in each phase. It must contain the business objectives as confirmed by the team (and whether they are the defaults, adapted, or new), the functional checks with their status (passing, failing, or no check yet), the set of metrics to collect, their rationale and purpose, how each construct and metric serves the business objectives (role, direction, evidence strength, path), the metrics-to-objectives map, the instrument for each, and a concrete collection mechanism for each. Mark each item as confirmed by the team or assumed.
+Write a summary at `interviews/metric-summary_<application-name>_<datetime>.md` covering what was learned in each phase. It must contain the business objectives as confirmed by the team (and whether they are the defaults, adapted, or new), the functional checks with their status (passing, failing, or no check yet), the set of metrics to collect, their rationale and purpose, how each construct and metric serves the business objectives (role, direction, evidence strength, path), the metrics-to-objectives map, the instrument for each, and a concrete collection mechanism for each. Mark each item as confirmed by the team, proposed, or open.
 
 Update `overview.md`, `goals.md`, `metric-set.md`, `collection-plan.md`, `proposals.md` and `decisions.md` to match, and list the open questions for the next round.
 

@@ -30,6 +30,7 @@ The plugin's version is in `plugins/metric-chat/.claude-plugin/plugin.json`. Bum
 
 | Plugin version | Written against the wiki's |
 |---|---|
+| 0.3.1 | same as 0.3.0; adds how to move an app repository to a newer wiki, and the section order and status words of the metric plan |
 | 0.3.0 | metric template 0.4, construct template 0.3, decisions up to D38 (business objectives set per app; one system root; typed relations between constructs; functional checks, invariants and the actionability rule) |
 | 0.2.0 | metric template 0.3, decisions up to D34 |
 | 0.1.0 | (original skill, before the D23-D34 schema changes) |
