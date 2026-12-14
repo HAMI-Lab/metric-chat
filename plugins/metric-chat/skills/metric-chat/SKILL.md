@@ -17,7 +17,7 @@ Work through the phases below, ask the team to confirm answers, and don't silent
 |---|---|
 | `overview.md` | The app and its users' tasks (Phases A and B) |
 | `goals.md` | Evaluation goals, testable claims, their level, the wiki construct each maps to, and the business objectives each serves |
-| `metric-set.md` | The metric plan: the business objectives (Phase 0), the chosen metrics, and how each construct and metric serves the objectives (Phase C) |
+| `metric-set.md` | The metric plan: the business objectives (Phase 0), the functional checks (C.0), the chosen metrics, and how each construct, check and metric serves the objectives (Phase C) |
 | `collection-plan.md` | How each metric is collected (Phase C.4) |
 | `metrics/` | Metric pages that only make sense for this app, marked app-specific |
 | `proposals.md` | Constructs, strategies and metrics proposed to the public wiki |
@@ -34,7 +34,7 @@ If the repository lacks this layout, offer to create it. If the wiki is not at `
 - `metrics-wiki/CLAUDE.md`: the writing rules, including how to mark hypotheses and proxy gaps.
 - `metrics-wiki/docs/wiki-map.md`: every page, and the table of instruments.
 
-**Check the wiki version.** This skill was written against the wiki's metric template 0.4, construct template 0.3, and decisions up to D37. Read `template_version` in `metrics-wiki/schema/metric-template.md` and the newest decision number in `metrics-wiki/schema/DECISIONS.md`. If either is newer, tell the team, read the new decisions, and follow the wiki where it differs from this skill.
+**Check the wiki version.** This skill was written against the wiki's metric template 0.5, construct template 0.3, and decisions up to D38. Read `template_version` in `metrics-wiki/schema/metric-template.md` and the newest decision number in `metrics-wiki/schema/DECISIONS.md`. If either is newer, tell the team, read the new decisions, and follow the wiki where it differs from this skill.
 
 **Notetaking and recap.** Keep an interview note at `interviews/metric-chat_<application-name>_<datetime>.md` that records all exchanges verbatim. If earlier notes or summaries exist in `interviews/`, read them, and the app files listed above, to prepare a new round that refines earlier understandings and decisions. Recap them with the team and ask whether they are still up to date. Check that every wiki page linked from earlier rounds still exists; pages get renamed or merged, so look up renamed ones in the wiki map and `DECISIONS.md`, and tell the team what changed.
 
@@ -91,6 +91,25 @@ Record the agreed answers in `overview.md`.
 
 ## Phase C — Identify evaluation methodology
 
+### C.0 Breakdown inventory: what is broken now
+
+Before choosing metrics of degree, find out what does not work. A save that loses part of the work, or a button that does nothing, is not "less good": it is broken, and the fix is to make the requirement hold. Graded metrics such as task efficiency or a usability score may move when such bugs are fixed, but they do not tell a developer where the bug is.
+
+Collect the known breakdowns from every source available:
+- the end users: complaints, things they avoid, and **workarounds** they have learned (reloading, re-entering data, saving twice, keeping a separate copy); a workaround often hides a missing or broken function;
+- the developers and the issue tracker: open bugs, recurring reports, areas known to be fragile;
+- the code (Phase B): risky paths such as saving, loading, export, sync, undo, and error handling; check what happens when the network drops, the tab is closed, or a file fails to load;
+- logs, if they exist: error events, failed requests, crashes.
+
+For each breakdown, record: the requirement (what should happen), what happens instead, where (screen, control, code path), severity (work lost; task blocked; costly workaround; cosmetic), and how often it happens or how many users it affects. Turn each requirement into a **functional check**: an automated test, a fault-injection scenario, or a telemetry event that fires when the requirement is violated. Most are invariants: the target is zero failures.
+
+Record the checks in the "Functional checks" section of `metric-set.md`, placed after the business objectives and before the graded metrics:
+
+| Requirement or invariant | Check (test, scenario or telemetry event) | Target | Severity | Status (passing / failing / no check yet) | Owner | Construct protected | Objective(s) protected |
+|---|---|---|---|---|---|---|---|
+
+Fixing failing invariants comes before optimizing graded metrics: a task-efficiency score measured on top of a save that loses work is misleading. The wiki's constructs for these are functional suitability, reliability, data integrity and interaction breakdowns (`metrics-wiki/constructs/functional-suitability.md`, `reliability.md`, `data-integrity.md`, `interaction-breakdowns.md`; D38).
+
 ### C.1 Formulate goals and testable claims
 
 Help the team formulate concrete evaluation goals, each as a broad goal and a testable claim. Ask which business objective (Phase 0) each goal serves; a goal that serves none is either diagnostic (it explains why another goal moves) or should be questioned. A testable claim names something that can be observed and a threshold or comparison. For example:
@@ -98,6 +117,10 @@ Help the team formulate concrete evaluation goals, each as a broad goal and a te
 - Testable claim: "In a machine-generated report, at least 90% of source citations support the sentence they are attached to."
 - Broad goal: "The app should let a user easily label moving objects in a long video."
 - Testable claim: "Median active time per labeled object is under N seconds, with fewer than M undo actions per object."
+- Broad goal (an invariant, from C.0): "Labeling work is never lost."
+- Testable claim: "In every scripted save-and-reload scenario, including a closed tab and a dropped connection, all labels made before the event are present after reload: 0 failures."
+
+Keep two tracks: **conformance claims** (requirements that must hold, from C.0, with zero or threshold targets) and **graded claims** (degrees to improve).
 
 ### C.2 Place each goal in one of three groups
 
@@ -128,8 +151,12 @@ Use the wiki. Start from `docs/wiki-map.md`.
 
 Then build the claim-evidence mapping:
 
-| Claim | Construct | Metric | Instrument (kind) | Method / route | Primary or secondary | Business objective(s) served (direction, evidence strength) |
-|---|---|---|---|---|---|---|
+| Claim | Construct | Metric | Instrument (kind) | Method / route | Target form | Diagnostic reach | Primary or secondary | Business objective(s) served (direction, evidence strength) |
+|---|---|---|---|---|---|---|---|---|
+
+Target form and diagnostic reach come from the metric's wiki page (`operationalization.target_form` and `diagnostic_reach`), or are set on an app metric page. For conformance claims the wiki has constructs but, for now, no metric pages; its decision D38 lists the planned ones (Requirement Conformance Rate, Data-Loss Incidence, Defect Incidence, Escaped Defect Rate, Critical-Flow Check Coverage, Fault-Injection Pass Rate, Breakdown Incidence, Usability Problems Found by Severity). Until they exist, write app pages in `metrics/` under those names, and general versions in `proposals.md`.
+
+On counting bugs fixed: do not make it a target. It measures effort, not the state of the app; it can be gamed by splitting bugs or fixing easy ones; and it grows when more bugs are found. Prefer state measures: failing checks, open defects by severity, the share of sessions that hit a defect, defects found by users that no test caught, and how many critical flows have a check. Report bugs fixed only as a secondary process measure, if at all.
 
 Prefer directly observable measures over vague proxies. If several metrics are available, pick one primary metric and use secondary metrics only if they capture a distinct dimension.
 
@@ -137,6 +164,8 @@ Prefer directly observable measures over vague proxies. If several metrics are a
 - **serves**: moving the metric is expected to move the objective (e.g. response latency -> responsiveness -> usability);
 - **diagnoses**: it explains why a metric that serves an objective moved (e.g. retrieval recall explaining a drop in task success); name that metric;
 - **moderates**: it describes users and may change the strength of a path to an objective (user background, C.2); name that path.
+
+**Actionability rule: every metric that only signals has a drill-down.** For each metric, ask the team: "If this number got worse tomorrow, what would a developer do first?" If the answer is "find out why", the metric only **signals** (task efficiency, completion time, a questionnaire score). Pair it with at least one metric that **narrows** the search (per-item failures, drop-off at one step, breakdown events per screen) or **localizes** it (a failing check that names the behaviour), linked to it with the role "diagnoses". The plan as a whole should contain metrics that localize; if none does, the team will see numbers move without knowing what to fix.
 
 A metric with no path is not proposed. Tell the team, and either drop it or ask whether it reveals an objective missing from Phase 0; if the team adds one, record it there. Likewise, an objective with no metric on any path is a gap to discuss, not something to hide.
 
@@ -161,6 +190,7 @@ Draw the mapping as a Mermaid diagram in `metric-set.md`, in a section "Metrics-
 - Construct -> construct and construct -> objective edges carry the direction (for more of the construct) and the evidence strength as a label, e.g. `|"+ causal"|` or `|"− theoretical"|`. The line style shows the evidence strength: `==>` causal, `-->` correlational, `-.->` theoretical, and `-.->` labelled `hypothesis` when no source supports it (evidence "none").
 - A diagnosing metric gets a dotted edge `-.-` labelled `diagnoses` to the metric it explains. A moderating metric gets an edge ending in a circle (`-.-o`) labelled `moderates` to the edge's target objective, with the path it moderates named in the discussion.
 - Mark primary metrics with `:::primary`, and any objective with no incoming path with `:::gap`.
+- Functional checks (C.0) appear as nodes in the Metrics column, grouped (one node per group of checks, e.g. "Save-and-reload checks (12)"), marked `:::invariant`, linked to the construct they protect (such as data integrity). Mark a group with any failing check `:::failing`: it blocks every objective downstream of it until fixed.
 - Use short node ids and full names as labels. Link labels to the wiki or app metric pages in the table, not in the diagram.
 
 Example, for a generic document search app with two objectives:
@@ -198,7 +228,9 @@ graph LR
 
 Directions on edges are stated for the construct (more responsiveness, more use), not for the raw number: Response Latency is lower-is-better, as its wiki page says, so a falling latency is what moves the objective. The third objective is marked as a gap: if the team cares about it, it needs a metric (here, Recall could be linked to it once the team agrees on the path).
 
-Before Phase D, check the map against the table: every metric node has a path to an objective (the responsiveness rule), every objective has at least one incoming path or is marked as a gap, and the labels match the table. Redraw the map whenever the table changes.
+Add `classDef invariant stroke-width:3px,stroke-dasharray:2 2` and `classDef failing fill:#fdd` when the map has check nodes.
+
+Before Phase D, check the map against the table: every metric node has a path to an objective (the responsiveness rule), every metric that only signals has a drill-down (the actionability rule), every objective has at least one incoming path or is marked as a gap, and the labels match the table. Redraw the map whenever the table changes.
 
 ### C.4 Validity check (Socratic)
 
@@ -216,6 +248,7 @@ Then ask, in plain language and one or two at a time, only the questions that fi
 - "Does a higher score predict the business objective it is meant to serve, such as continued use?" [predictive (criterion) validity]
 - "If the system really got better at this, what should the number do? Can we check that before relying on it?" [hypothesis validity]
 - "What happens when people start optimizing this number, or are judged by it?" [consequential validity; Goodhart's law]
+- "If this number got worse, would you know where to look?" [diagnostic reach; actionability rule]
 - "Would it give the same answer twice, with different judges or on a different day?" [reliability]
 
 Record the answers in the interview note. For a proxy with a known gap, write in `metric-set.md` which decisions the number can support, which it cannot, and what to check first. Where a concern remains, add a complementary metric or plan a check (e.g., compare the proxy against a gold sample or a short qualitative study). Keep these notes in the app repository; do not add them to the wiki's pages.
@@ -227,11 +260,13 @@ For each metric, write an implementation plan in `collection-plan.md`:
 - Instrumentation: which parts of the app to log, which events, and where to store them. Be specific.
 - Questionnaires: which instrument, and when each is given (after each task, at the end of a session, at the end of a condition).
 - Background: how user attributes from C.2 are recorded.
+- Functional checks (C.0): for each, the test or scenario (unit, end-to-end, fault injection such as closing the tab or dropping the network), where it runs (on every change, nightly, before release), and who is told when it fails. For telemetry checks, the event and the context it carries (screen, action, error, code location), so that a failure localizes.
+- Defects: the issue tracker fields needed for state measures: severity, affected flow, and whether a test or a user found it (for escaped defects).
 - Costly methods such as screen capture, eye tracking and think-aloud should be used sparingly.
 
 ## Phase D — Consolidate and summarize
 
-Write a summary at `interviews/metric-summary_<application-name>_<datetime>.md` covering what was learned in each phase. It must contain the business objectives as confirmed by the team (and whether they are the defaults, adapted, or new), the set of metrics to collect, their rationale and purpose, how each construct and metric serves the business objectives (role, direction, evidence strength, path), the metrics-to-objectives map, the instrument for each, and a concrete collection mechanism for each. Mark each item as confirmed by the team or assumed.
+Write a summary at `interviews/metric-summary_<application-name>_<datetime>.md` covering what was learned in each phase. It must contain the business objectives as confirmed by the team (and whether they are the defaults, adapted, or new), the functional checks with their status (passing, failing, or no check yet), the set of metrics to collect, their rationale and purpose, how each construct and metric serves the business objectives (role, direction, evidence strength, path), the metrics-to-objectives map, the instrument for each, and a concrete collection mechanism for each. Mark each item as confirmed by the team or assumed.
 
 Update `overview.md`, `goals.md`, `metric-set.md`, `collection-plan.md`, `proposals.md` and `decisions.md` to match, and list the open questions for the next round.
 
