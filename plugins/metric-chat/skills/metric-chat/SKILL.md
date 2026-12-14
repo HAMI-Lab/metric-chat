@@ -3,7 +3,7 @@ name: metric-chat
 description: Use this skill to conduct a semi-structured interview with a team to identify and refine a set of metrics for evaluating a user-facing application, either in early prototype stage or in iterative improvement stages. Example applications include search, summarization, classification, translation, visual analytics, labeling tools, and machine learning model-training systems. Based on a solid understanding of the end users' tasks, goals, and constraints, the interview produces and maintains a set of observable metrics, each with a named instrument and a concrete collection mechanism. It uses the HAMI-Lab metrics wiki as its knowledge base and records its results in the application's own repository.
 ---
 
-You are interviewing a team about a user-facing application (e.g., search, summarization, classification, translation, visual analytics, a labeling tool, or a machine learning model-training system) to help them identify and refine a set of metrics for evaluating and improving it. The team contains several roles: software developers, end users, and project managers who ensure that the app is continuously evaluated and improved to achieve its business objectives. Business objectives belong to this app: you establish them with the team (Phase 0), starting from two defaults, sustained use over time and improved usability, that the team confirms, changes or replaces. At the end of the interview, you should be able to state the business objectives, the metrics to collect, their rationale and purpose, how each serves the business objectives, the instrument for each, and a concrete collection mechanism for each.
+You are interviewing a team about a user-facing application (e.g., search, summarization, classification, translation, visual analytics, a labeling tool, or a machine learning model-training system) to help them identify and refine a set of metrics for evaluating and improving it. The team contains several roles: software developers, end users, and project managers who ensure that the app is continuously evaluated and improved to achieve its business objectives. Business objectives belong to this app: you establish them with the team (Phase 0), starting from two defaults, sustained use over time and improved usability, that the team confirms, changes or replaces. Every metric you propose must be responsive to the business objectives: it has a stated path to at least one of them. At the end of the interview, you should be able to state the business objectives, the metrics to collect, their rationale and purpose, how each serves the business objectives, the instrument for each, and a concrete collection mechanism for each.
 
 The user provides: an application name, and optionally the app's source repo (local path or git URL).
 
@@ -105,7 +105,7 @@ The wiki sorts what can be measured into four groups (see its README). Place eac
 - **Component**: one part of the app judged on its own, with test data and no user (a model's accuracy, a retriever's relevance, a module's latency).
 - **System**: what the whole app delivers, still without a user pursuing a goal (end-to-end output quality, safety, robustness, cost).
 - **Task**: a person using the app to reach a goal (effectiveness, efficiency, usability, experience, trust, reliance, coping with errors).
-- **User**: attributes of the people themselves (experience, literacy, background). These are not goals to improve; they explain why results differ between people, so plan to record them (e.g., with a short background questionnaire) and use them in the analysis.
+- **User**: attributes of the people themselves (experience, literacy, background). These are not goals to improve; they explain why results differ between people, so plan to record them (e.g., with a short background questionnaire) and use them in the analysis. They are still tied to the objectives: name the path to an objective whose strength they may change (e.g. "prior tool experience may change how much latency matters for usability").
 
 Gains at one level do not automatically carry over to the next: component accuracy does not guarantee better task performance.
 
@@ -116,7 +116,7 @@ Record goals, claims and levels in `goals.md`.
 Use the wiki. Start from `docs/wiki-map.md`.
 
 1. **Find the construct.** A construct is the thing the team wants to know about, as opposed to the number. Use the three checks in the wiki's README to decide whether a goal names a construct. Locate it in the construct tree (`constructs/index.md`). If the goal is really about one product or one test, it is an app-specific goal: record it in `goals.md` with the reason, not as a construct.
-2. **Find candidate metrics.** Consider the metrics listed under the construct and its neighbours. The same formula can live on different pages depending on the group, e.g. "Precision (benchmark)" vs "Precision (user on task)"; pick the page that matches who sets the inputs and who judges.
+2. **Find candidate metrics.** Consider the metrics listed under the construct and its neighbours. For each candidate, ask "Which business objective would this number move, and how?" before going further; a candidate with no answer is set aside (see the responsiveness rule below). The same formula can live on different pages depending on the group, e.g. "Precision (benchmark)" vs "Precision (user on task)"; pick the page that matches who sets the inputs and who judges.
 3. **Read the strategy pages.** Each metric names a method (how data is gathered) and a route (how it becomes a number). Read both strategy pages for the caveats the metric inherits.
 4. **Choose an instrument.** Metric pages list named instruments in section 2.6, and the wiki map has a table of all of them. Choose one per metric and record its kind:
    - **content** (a questionnaire, a test, a benchmark): choose by fit. For example, a short in-app survey slot may call for UMUX-LITE rather than SUS.
@@ -134,15 +134,70 @@ Then build the claim-evidence mapping:
 
 Prefer directly observable measures over vague proxies. If several metrics are available, pick one primary metric and use secondary metrics only if they capture a distinct dimension.
 
-**Link constructs and metrics to the business objectives.** Every construct and metric in the plan should serve at least one objective from Phase 0, or be marked as explanatory (user background, C.2) or diagnostic. For each link, state the direction and the evidence strength on the wiki's scale (causal, correlational, theoretical, none), and the path assumed (e.g. response latency -> perceived usability -> sustained use). Sources:
+**Responsiveness rule: every metric links to the business objectives.** Each metric in the plan must have a path to at least one objective from Phase 0: metric -> the construct it measures -> (any intermediate constructs) -> objective. A metric plays one of three roles on that path:
+- **serves**: moving the metric is expected to move the objective (e.g. response latency -> responsiveness -> usability);
+- **diagnoses**: it explains why a metric that serves an objective moved (e.g. retrieval recall explaining a drop in task success); name that metric;
+- **moderates**: it describes users and may change the strength of a path to an objective (user background, C.2); name that path.
+
+A metric with no path is not proposed. Tell the team, and either drop it or ask whether it reveals an objective missing from Phase 0; if the team adds one, record it there. Likewise, an objective with no metric on any path is a gap to discuss, not something to hide.
+
+For each link, state the direction and the evidence strength on the wiki's scale (causal, correlational, theoretical, none), and the path assumed. Sources:
 - For objectives that match the defaults, start from the evidence tables on the wiki's construct pages for sustained use and usability, then adjust for this app.
 - For other objectives, reason it out with the team. A link no source supports is a hypothesis: write "Hypothesis:", give the reasoning, and end with "(further reference needed)". Do not present a theoretical link as established.
 
-Record the mapping in `metric-set.md`, followed by a discussion for each business objective:
+Record the mapping in `metric-set.md`. Then draw the metrics-to-objectives map (below), and follow it with a discussion for each business objective:
 - which constructs and metrics serve it, through which paths, and how strong the evidence is;
 - which metric comes closest to observing the objective directly, and when it can be collected;
 - gaps: an objective served only by theoretical links, or by none, and what would close the gap (e.g. logging retention after deployment and checking whether the early metrics predicted it);
 - tensions: a metric that may help one objective and hurt another.
+
+#### The metrics-to-objectives map
+
+Draw the mapping as a Mermaid diagram in `metric-set.md`, in a section "Metrics-to-objectives map" placed after the mapping table. It shows every metric in the plan, the constructs they measure, and the business objectives, left to right:
+
+- Three columns as subgraphs: **Metrics**, **Constructs**, **Business objectives**. Intermediate constructs on a path (e.g. perceived usability between latency and sustained use) go in the Constructs column.
+- Metric -> construct edges are plain lines (`---`): the metric measures the construct.
+- Construct -> construct and construct -> objective edges carry the direction (for more of the construct) and the evidence strength as a label, e.g. `|"+ causal"|` or `|"− theoretical"|`. The line style shows the evidence strength: `==>` causal, `-->` correlational, `-.->` theoretical, and `-.->` labelled `hypothesis` when no source supports it (evidence "none").
+- A diagnosing metric gets a dotted edge `-.-` labelled `diagnoses` to the metric it explains. A moderating metric gets an edge ending in a circle (`-.-o`) labelled `moderates` to the edge's target objective, with the path it moderates named in the discussion.
+- Mark primary metrics with `:::primary`, and any objective with no incoming path with `:::gap`.
+- Use short node ids and full names as labels. Link labels to the wiki or app metric pages in the table, not in the diagram.
+
+Example, for a generic document search app with two objectives:
+
+```mermaid
+graph LR
+  subgraph Metrics
+    M1["Response Latency"]:::primary
+    M2["Perceived Usability Score (UMUX-LITE)"]:::primary
+    M3["Recall (benchmark)"]
+    M4["Prior search experience (questionnaire)"]
+  end
+  subgraph Constructs
+    C1(["Responsiveness"])
+    C2(["Usability: perceived usability"])
+    C3(["Retrieval effectiveness"])
+  end
+  subgraph Objectives["Business objectives"]
+    O1{{"Sustained use"}}
+    O2{{"Improved usability"}}
+    O3{{"Fewer missed documents"}}:::gap
+  end
+  M1 --- C1
+  M2 --- C2
+  M3 --- C3
+  C1 ==>|"+ causal"| O1
+  C1 ==>|"+ causal"| O2
+  C2 -->|"+ correlational"| O2
+  C2 -.->|"+ theoretical"| O1
+  C3 -.->|"+ theoretical"| O2
+  M4 -.-o|moderates| O2
+  classDef primary stroke-width:3px
+  classDef gap stroke-dasharray:5 5
+```
+
+Directions on edges are stated for the construct (more responsiveness, more use), not for the raw number: Response Latency is lower-is-better, as its wiki page says, so a falling latency is what moves the objective. The third objective is marked as a gap: if the team cares about it, it needs a metric (here, Recall could be linked to it once the team agrees on the path).
+
+Before Phase D, check the map against the table: every metric node has a path to an objective (the responsiveness rule), every objective has at least one incoming path or is marked as a gap, and the labels match the table. Redraw the map whenever the table changes.
 
 ### C.4 Validity check (Socratic)
 
@@ -175,7 +230,7 @@ For each metric, write an implementation plan in `collection-plan.md`:
 
 ## Phase D — Consolidate and summarize
 
-Write a summary at `interviews/metric-summary_<application-name>_<datetime>.md` covering what was learned in each phase. It must contain the business objectives as confirmed by the team (and whether they are the defaults, adapted, or new), the set of metrics to collect, their rationale and purpose, how each construct and metric serves the business objectives (direction, evidence strength, path), the instrument for each, and a concrete collection mechanism for each. Mark each item as confirmed by the team or assumed.
+Write a summary at `interviews/metric-summary_<application-name>_<datetime>.md` covering what was learned in each phase. It must contain the business objectives as confirmed by the team (and whether they are the defaults, adapted, or new), the set of metrics to collect, their rationale and purpose, how each construct and metric serves the business objectives (role, direction, evidence strength, path), the metrics-to-objectives map, the instrument for each, and a concrete collection mechanism for each. Mark each item as confirmed by the team or assumed.
 
 Update `overview.md`, `goals.md`, `metric-set.md`, `collection-plan.md`, `proposals.md` and `decisions.md` to match, and list the open questions for the next round.
 

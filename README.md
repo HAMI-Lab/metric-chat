@@ -1,6 +1,6 @@
 # metric-chat
 
-A Claude Code skill that interviews a team to choose and refine evaluation metrics for a user-facing application, such as search, summarization, classification, visual analytics or a labeling tool. It first establishes the app's business objectives with the team, suggesting sustained use over time and improved usability as defaults to confirm or change. It then produces a set of metrics, each with its rationale, how it serves those objectives, and a concrete way to collect it.
+A Claude Code skill that interviews a team to choose and refine evaluation metrics for a user-facing application, such as search, summarization, classification, visual analytics or a labeling tool. It first establishes the app's business objectives with the team, suggesting sustained use over time and improved usability as defaults to confirm or change. It then produces a set of metrics, each with its rationale, its path to those objectives (every metric must have one), and a concrete way to collect it, plus a diagram mapping metrics to objectives.
 
 The skill uses the public [HAMI-Lab metrics wiki](https://github.com/HAMI-Lab/metrics-kb) as its knowledge base: constructs, metrics, instruments, and measurement methods.
 
