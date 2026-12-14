@@ -34,7 +34,7 @@ If the repository lacks this layout, offer to create it. If the wiki is not at `
 - `metrics-wiki/CLAUDE.md`: the writing rules, including how to mark hypotheses and proxy gaps.
 - `metrics-wiki/docs/wiki-map.md`: every page, and the table of instruments.
 
-**Check the wiki version.** This skill was written against the wiki's metric template 0.5, construct template 0.3, and decisions up to D38. Read `template_version` in `metrics-wiki/schema/metric-template.md` and the newest decision number in `metrics-wiki/schema/DECISIONS.md`. If either is newer, tell the team, read the new decisions, and follow the wiki where it differs from this skill.
+**Check the wiki version.** This skill was written against the wiki's metric template 0.5, construct template 0.3, and decisions up to D39. Read `template_version` in `metrics-wiki/schema/metric-template.md` and the newest decision number in `metrics-wiki/schema/DECISIONS.md`. If either is newer, tell the team, read the new decisions, and follow the wiki where it differs from this skill.
 
 **Moving an app repository to a newer wiki.** When the app repository pins an older wiki commit, update it as a separate step before the interview, and keep what you change apart from what the team decides:
 1. Update the submodule (`git submodule update --remote metrics-wiki`), repoint links in the plan files and `metrics/` to the new commit, and check that every linked page still exists. Leave links in `interviews/` as they are: they record what was true then.
