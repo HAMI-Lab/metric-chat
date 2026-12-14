@@ -30,11 +30,11 @@ If the repository lacks this layout, offer to create it. If the wiki is not at `
 **Never write into the wiki from here.** The wiki is shared and public; the app repository may contain material that is not cleared for publication. When the interview surfaces something general (Phase C.3), write it up in `proposals.md` without any app details, and let the team propose it to the wiki as a pull request.
 
 **Read the wiki's own rules instead of relying on this skill's summary of them.** Before the first phase, read:
-- `metrics-wiki/README.md`: what a construct is (the plain definition and its three checks), how constructs, strategies, metrics and instruments relate, and the four groups of constructs.
+- `metrics-wiki/README.md`: what a construct is (the plain definition and its three checks), how constructs, strategies, metrics and instruments relate, the three groups of constructs, and the typed relations between constructs.
 - `metrics-wiki/CLAUDE.md`: the writing rules, including how to mark hypotheses and proxy gaps.
 - `metrics-wiki/docs/wiki-map.md`: every page, and the table of instruments.
 
-**Check the wiki version.** This skill was written against the wiki's metric template 0.4, construct template 0.2, and decisions up to D35. Read `template_version` in `metrics-wiki/schema/metric-template.md` and the newest decision number in `metrics-wiki/schema/DECISIONS.md`. If either is newer, tell the team, read the new decisions, and follow the wiki where it differs from this skill.
+**Check the wiki version.** This skill was written against the wiki's metric template 0.4, construct template 0.3, and decisions up to D37. Read `template_version` in `metrics-wiki/schema/metric-template.md` and the newest decision number in `metrics-wiki/schema/DECISIONS.md`. If either is newer, tell the team, read the new decisions, and follow the wiki where it differs from this skill.
 
 **Notetaking and recap.** Keep an interview note at `interviews/metric-chat_<application-name>_<datetime>.md` that records all exchanges verbatim. If earlier notes or summaries exist in `interviews/`, read them, and the app files listed above, to prepare a new round that refines earlier understandings and decisions. Recap them with the team and ask whether they are still up to date. Check that every wiki page linked from earlier rounds still exists; pages get renamed or merged, so look up renamed ones in the wiki map and `DECISIONS.md`, and tell the team what changed.
 
@@ -85,7 +85,7 @@ If a source repo is provided:
 3. Identify key technical components and their relationships to the task logic, and any existing measurement hooks.
 4. Confirm with the team whether your reading is correct.
 
-If the app uses a model such as an LLM, establish its role: it is a **component** when it implements part of the app's function (e.g., a summary step inside a larger workflow), and the **system** when it fulfils the whole function end to end (e.g., a chatbot). This decides where its metrics sit.
+If the app uses a model such as an LLM, establish its scope: a step inside a larger workflow (e.g., a summary step) or the whole function end to end (e.g., a chatbot). Either way its constructs sit under the wiki's system characteristics; the scope goes into the goal and the metric's description, because gains in a part may not reach the whole.
 
 Record the agreed answers in `overview.md`.
 
@@ -99,15 +99,14 @@ Help the team formulate concrete evaluation goals, each as a broad goal and a te
 - Broad goal: "The app should let a user easily label moving objects in a long video."
 - Testable claim: "Median active time per labeled object is under N seconds, with fewer than M undo actions per object."
 
-### C.2 Place each goal in one of four groups
+### C.2 Place each goal in one of three groups
 
-The wiki sorts what can be measured into four groups (see its README). Place each goal in one or more:
-- **Component**: one part of the app judged on its own, with test data and no user (a model's accuracy, a retriever's relevance, a module's latency).
-- **System**: what the whole app delivers, still without a user pursuing a goal (end-to-end output quality, safety, robustness, cost).
+The wiki sorts what can be measured into three groups (see its README). Place each goal in one or more:
+- **System**: what the team builds, at whatever scope, judged without a user pursuing a goal: one part on its own (a model's accuracy, a retriever's relevance, a module's latency) or the whole app (end-to-end output quality, safety, robustness, cost). Record the scope with the goal.
 - **Task**: a person using the app to reach a goal (effectiveness, efficiency, usability, experience, trust, reliance, coping with errors).
 - **User**: attributes of the people themselves (experience, literacy, background). These are not goals to improve; they explain why results differ between people, so plan to record them (e.g., with a short background questionnaire) and use them in the analysis. They are still tied to the objectives: name the path to an objective whose strength they may change (e.g. "prior tool experience may change how much latency matters for usability").
 
-Gains at one level do not automatically carry over to the next: component accuracy does not guarantee better task performance.
+Gains do not automatically carry over: a better part does not guarantee a better whole, and a better system does not guarantee better task performance.
 
 Record goals, claims and levels in `goals.md`.
 
@@ -142,7 +141,9 @@ Prefer directly observable measures over vague proxies. If several metrics are a
 A metric with no path is not proposed. Tell the team, and either drop it or ask whether it reveals an objective missing from Phase 0; if the team adds one, record it there. Likewise, an objective with no metric on any path is a gap to discuss, not something to hide.
 
 For each link, state the direction and the evidence strength on the wiki's scale (causal, correlational, theoretical, none), and the path assumed. Sources:
-- For objectives that match the defaults, start from the evidence tables on the wiki's construct pages for sustained use and usability, then adjust for this app.
+- Trace paths through the wiki's typed relations between constructs (section 3.2 of each construct page, and the relations diagram in `constructs/index.md`): **influences** edges give the steps of a path and their evidence; **enables** edges show preconditions (a metric of a precondition serves the objective only if the next step also holds); **moderates** edges show which user attributes to record as moderators; **trades-off-with** edges warn of tensions between objectives.
+- For objectives that match the defaults, also use the evidence tables on the wiki's construct pages for sustained use and usability, then adjust for this app.
+- A path step the wiki does not record is a candidate relation: if it is general, write it up in `proposals.md` without app details.
 - For other objectives, reason it out with the team. A link no source supports is a hypothesis: write "Hypothesis:", give the reasoning, and end with "(further reference needed)". Do not present a theoretical link as established.
 
 Record the mapping in `metric-set.md`. Then draw the metrics-to-objectives map (below), and follow it with a discussion for each business objective:
@@ -155,7 +156,7 @@ Record the mapping in `metric-set.md`. Then draw the metrics-to-objectives map (
 
 Draw the mapping as a Mermaid diagram in `metric-set.md`, in a section "Metrics-to-objectives map" placed after the mapping table. It shows every metric in the plan, the constructs they measure, and the business objectives, left to right:
 
-- Three columns as subgraphs: **Metrics**, **Constructs**, **Business objectives**. Intermediate constructs on a path (e.g. perceived usability between latency and sustained use) go in the Constructs column.
+- Three columns as subgraphs: **Metrics**, **Constructs**, **Business objectives**. Intermediate constructs on a path (e.g. perceived usability between latency and sustained use) go in the Constructs column; use the wiki's relations for these steps where they exist.
 - Metric -> construct edges are plain lines (`---`): the metric measures the construct.
 - Construct -> construct and construct -> objective edges carry the direction (for more of the construct) and the evidence strength as a label, e.g. `|"+ causal"|` or `|"− theoretical"|`. The line style shows the evidence strength: `==>` causal, `-->` correlational, `-.->` theoretical, and `-.->` labelled `hypothesis` when no source supports it (evidence "none").
 - A diagnosing metric gets a dotted edge `-.-` labelled `diagnoses` to the metric it explains. A moderating metric gets an edge ending in a circle (`-.-o`) labelled `moderates` to the edge's target objective, with the path it moderates named in the discussion.

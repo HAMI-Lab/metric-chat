@@ -30,7 +30,7 @@ The plugin's version is in `plugins/metric-chat/.claude-plugin/plugin.json`. Bum
 
 | Plugin version | Written against the wiki's |
 |---|---|
-| 0.3.0 | metric template 0.4, construct template 0.2, decisions up to D35 (business objectives set per app) |
+| 0.3.0 | metric template 0.4, construct template 0.3, decisions up to D37 (business objectives set per app; one system root; typed relations between constructs) |
 | 0.2.0 | metric template 0.3, decisions up to D34 |
 | 0.1.0 | (original skill, before the D23-D34 schema changes) |
 
